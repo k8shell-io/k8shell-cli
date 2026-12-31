@@ -6,7 +6,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -33,11 +33,11 @@ var orgOnboardRuleCreateCmd = &cobra.Command{
 			return err
 		}
 
-		req := models.OnboardRuleCreateRequest{
+		req := k8shell.OnboardRuleCreateRequest{
 			IDP:             onboardRuleCreateIDP,
 			UsernamePattern: args[0],
 			Action:          onboardRuleCreateAction,
-			Priority:        onboardRuleCreatePriority,
+			Priority:        int64(onboardRuleCreatePriority),
 			Roles:           onboardRuleCreateRoles,
 			Sudo:            onboardRuleCreateSudo,
 			Note:            onboardRuleCreateNote,

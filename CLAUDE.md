@@ -54,7 +54,7 @@ go build -o k8shell .
 
 ## Module
 
-`github.com/k8shell-io/k8shell` — shared models come from `github.com/k8shell-io/common`.
+`github.com/k8shell-io/k8shell` — the API client and its types come from `github.com/k8shell-io/k8shell-go`.
 
 ## Generating the command reference
 

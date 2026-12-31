@@ -6,13 +6,12 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
 	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
 
-var onboardRuleColumns = []table.Col[models.OnboardRule]{
+var onboardRuleColumns = []table.Col[k8shell.OnboardRule]{
 	{Header: "ID", MaxWidth: 6, Help: "rule ID", Field: "id"},
 	{Header: "ORG", MaxWidth: 15, Help: "destination organization for a matching user", Field: "org"},
 	{Header: "IDP", MaxWidth: 12, Help: "identity provider, \"local\", or \"*\" (any)", Field: "idp"},
@@ -28,7 +27,7 @@ var onboardRuleColumns = []table.Col[models.OnboardRule]{
 	{Header: "DECIDED", MaxWidth: 16, Help: "when the rule's action left \"waitlist\"", Field: "decidedAt", Fmt: fmtTime},
 	{Header: "DECIDED_BY", MaxWidth: 15, Help: "admin username who approved/rejected", Field: "decidedBy"},
 	{Header: "NOTE", MaxWidth: 30, Help: "admin comment or rejection reason", Field: "note"},
-	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(r models.OnboardRule) string {
+	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(r k8shell.OnboardRule) string {
 		return r.CreatedAt.Local().Format("2006-01-02 15:04")
 	}},
 }

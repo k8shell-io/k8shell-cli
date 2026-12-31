@@ -29,16 +29,20 @@ var orgOnboardRuleApproveCmd = &cobra.Command{
 			return fmt.Errorf("invalid rule ID %q: %w", args[0], err)
 		}
 
-		user, err := newClient(ctx).ApproveOnboardRule(cmd.Context(), onboardRuleApproveOrg, int32(id))
+		result, err := newClient(ctx).ApproveOnboardRule(cmd.Context(), onboardRuleApproveOrg, id)
 		if err != nil {
 			return err
 		}
 
 		if printer.IsJSON() {
-			return printer.JSON(user)
+			return printer.JSON(result)
 		}
 
-		printer.Println(fmt.Sprintf("%d: approved (onboarded as %s)", id, user.Username))
+		if result.Onboarded && result.User != nil {
+			printer.Println(fmt.Sprintf("%d: approved (onboarded as %s)", id, result.User.Username))
+		} else {
+			printer.Println(fmt.Sprintf("%d: approved (onboarded at the user's next login)", id))
+		}
 		return nil
 	},
 }

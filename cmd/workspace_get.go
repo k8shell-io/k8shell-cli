@@ -6,27 +6,27 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
 
-// workspaceDetailColumns lists every field of models.WorkspaceDetails, used to
+// workspaceDetailColumns lists every field of k8shell.WorkspaceDetails, used to
 // render `workspace get` as a two-column field/value listing.
-var workspaceDetailColumns = []table.Col[models.WorkspaceDetails]{
+var workspaceDetailColumns = []table.Col[k8shell.WorkspaceDetails]{
 	{Header: "NAME", Field: "name"},
 	{Header: "USERNAME", Field: "username"},
-	{Header: "STATUS", Fn: func(w models.WorkspaceDetails) string { return string(w.Status) }},
-	{Header: "MESSAGE", Fn: func(w models.WorkspaceDetails) string { return w.Message }},
-	{Header: "RESTARTS", Fn: func(w models.WorkspaceDetails) string { return fmt.Sprint(w.Restarts) }},
-	{Header: "CREATED", Fn: func(w models.WorkspaceDetails) string {
+	{Header: "STATUS", Fn: func(w k8shell.WorkspaceDetails) string { return string(w.Status) }},
+	{Header: "MESSAGE", Fn: func(w k8shell.WorkspaceDetails) string { return w.Message }},
+	{Header: "RESTARTS", Fn: func(w k8shell.WorkspaceDetails) string { return fmt.Sprint(w.Restarts) }},
+	{Header: "CREATED", Fn: func(w k8shell.WorkspaceDetails) string {
 		if w.Created.IsZero() {
 			return "-"
 		}
 		return w.Created.Local().Format("2006-01-02 15:04")
 	}},
 	{Header: "APPVERSION", Field: "appVersion"},
-	{Header: "REPO", Fn: func(w models.WorkspaceDetails) string {
+	{Header: "REPO", Fn: func(w k8shell.WorkspaceDetails) string {
 		if w.RepoOwner == "" && w.RepoName == "" {
 			return ""
 		}

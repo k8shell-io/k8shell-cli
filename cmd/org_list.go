@@ -4,18 +4,18 @@
 package cmd
 
 import (
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
 
-var orgColumns = []table.Col[models.Organization]{
+var orgColumns = []table.Col[k8shell.Organization]{
 	{Header: "NAME", MaxWidth: 20, Help: "organization name", Field: "name"},
 	{Header: "DESCRIPTION", MaxWidth: 40, Help: "organization description", Field: "description"},
 	{Header: "USERS", MaxWidth: 6, Help: "number of users in this organization", Field: "userCount"},
 	{Header: "ADMINS", MaxWidth: 30, Help: "usernames holding the org-admin role (comma-separated)", Field: "adminUsernames", Fmt: table.FmtJoin},
 	{Header: "READONLY", MaxWidth: 8, Help: "built-in organization that cannot be updated or deleted", Field: "readOnly", Fmt: table.FmtBool},
-	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(o models.Organization) string {
+	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(o k8shell.Organization) string {
 		return o.CreatedAt.Local().Format("2006-01-02 15:04")
 	}},
 }

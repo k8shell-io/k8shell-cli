@@ -4,7 +4,7 @@
 package cmd
 
 import (
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
@@ -15,17 +15,17 @@ var userCapabilitiesCmd = &cobra.Command{
 	Short:   "Show a user's policy capabilities",
 }
 
-var userCapabilitiesColumns = []table.Col[models.Capability]{
+var userCapabilitiesColumns = []table.Col[k8shell.Capability]{
 	{Header: "ACTION", MaxWidth: 30, Help: "policy action identifier", Field: "action"},
-	{Header: "ALLOWED", MaxWidth: 8, Help: "whether the action is permitted (true/false)", Field: "allowed", Fmt: table.FmtAllowed},
+	{Header: "ALLOWED", MaxWidth: 8, Help: "whether the action is permitted (true/false), or - when it cannot be said in general", Field: "allowed", Fmt: table.FmtAllowed},
 	{Header: "OBLIGATIONS", MaxWidth: 60, Help: "policy obligations attached to the action, if allowed", Fn: formatCapabilityObligations},
 }
 
 // formatCapabilityObligations renders a capability's obligations, but only
 // when the action is allowed — a denied action's obligations don't apply.
 // Renders "-" when there's nothing to show.
-func formatCapabilityObligations(c models.Capability) string {
-	if !c.Allowed {
+func formatCapabilityObligations(c k8shell.Capability) string {
+	if c.Allowed == nil || !*c.Allowed {
 		return "-"
 	}
 	if s := table.FmtObligations(c.Obligations); s != "" {

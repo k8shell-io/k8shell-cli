@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
 
-var sessionColumns = []table.Col[models.SSHSession]{
+var sessionColumns = []table.Col[k8shell.SSHSession]{
 	{Header: "SESSION_ID", MaxWidth: 15, Help: "unique session identifier", Field: "sessionID"},
 	{Header: "USERNAME", MaxWidth: 20, Help: "session owner", Field: "username"},
 	{Header: "WORKSPACE", MaxWidth: 20, Help: "workspace the session is attached to", Field: "workspace"},
@@ -49,7 +49,9 @@ var sessionListCmd = &cobra.Command{
 			username = ctx.Username
 		}
 
-		sessions, err := newClient(ctx).ListSessions(cmd.Context(), username, sessionWorkspaceFlag, sessionLastFlag, sessionAllFlag)
+		sessions, err := newClient(ctx).ListSessions(cmd.Context(), k8shell.SessionFilter{
+			Username: username, Workspace: sessionWorkspaceFlag, Limit: sessionLastFlag,
+		})
 		if err != nil {
 			return err
 		}
@@ -67,7 +69,7 @@ func init() {
 	sessionListCmd.Flags().StringVarP(&sessionWorkspaceFlag, "workspace", "k", "", "filter by workspace")
 	sessionListCmd.Flags().StringVar(&sessionSortFlag, "sort", "",
 		"sort by fields, e.g. startTime,-bytesIn (prefix - for descending)")
-	sessionListCmd.Flags().IntVarP(&sessionLastFlag, "last", "n", 0, "show only the last N sessions")
+	sessionListCmd.Flags().IntVarP(&sessionLastFlag, "last", "n", 0, "show only the last N sessions, at most 100 (default 50)")
 	sessionListCmd.Flags().BoolVar(&sessionAllFlag, "all", false, "include all sessions visible to the token, instead of just your own")
 	_ = sessionListCmd.RegisterFlagCompletionFunc("username", completeUsernames)
 }
@@ -87,10 +89,14 @@ func fmtBytes(v any) string {
 	}
 }
 
-// fmtTime renders a *time.Time field as a local "YYYY-MM-DD HH:MM" string, or "-" if nil.
+// fmtTime renders a time.Time or *time.Time field as a local "YYYY-MM-DD HH:MM"
+// string, or "-" if it is not set.
 func fmtTime(v any) string {
-	t, _ := v.(*time.Time)
-	if t == nil {
+	t, _ := v.(time.Time)
+	if p, _ := v.(*time.Time); p != nil {
+		t = *p
+	}
+	if t.IsZero() {
 		return "-"
 	}
 	return t.Local().Format("2006-01-02 15:04")

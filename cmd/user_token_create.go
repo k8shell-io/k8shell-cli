@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -30,14 +30,14 @@ var userTokenCreateCmd = &cobra.Command{
 			return err
 		}
 
-		req := models.AccessTokenCreateRequest{
+		req := k8shell.AccessTokenCreateRequest{
 			Name:   args[0],
 			Scopes: createTokenScopes,
 			Renew:  createTokenRenew,
 		}
 		if createTokenTTL > 0 {
 			exp := time.Now().Add(createTokenTTL).UTC().Format(time.RFC3339)
-			req.ExpiresAt = &exp
+			req.ExpiresAt = exp
 		}
 		if createTokenInactive {
 			active := false

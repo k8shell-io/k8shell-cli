@@ -6,7 +6,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -30,7 +30,7 @@ var orgDeleteCmd = &cobra.Command{
 		}
 
 		name := args[0]
-		req := models.OrganizationDeleteRequest{
+		req := k8shell.OrganizationDeleteRequest{
 			MoveUsersToOrg:     orgDeleteMoveUsersTo,
 			PreserveWorkspaces: orgDeletePreserveWorkspaces,
 		}

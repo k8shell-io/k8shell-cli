@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
@@ -26,23 +26,23 @@ func addTokenUsernameFlag(cmd *cobra.Command) {
 	_ = cmd.RegisterFlagCompletionFunc("username", completeUsernames)
 }
 
-var userTokenColumns = []table.Col[models.AccessToken]{
-	{Header: "ID", MaxWidth: 8, Help: "token ID", Fn: func(t models.AccessToken) string { return fmt.Sprint(t.ID) }},
-	{Header: "USERNAME", MaxWidth: 20, Help: "owning user", Fn: func(t models.AccessToken) string { return t.Username }},
-	{Header: "NAME", MaxWidth: 20, Help: "token name", Fn: func(t models.AccessToken) string { return t.Name }},
-	{Header: "SCOPES", MaxWidth: 30, Help: "granted scopes (comma-separated)", Wrap: true, Fn: func(t models.AccessToken) string {
+var userTokenColumns = []table.Col[k8shell.AccessToken]{
+	{Header: "ID", MaxWidth: 8, Help: "token ID", Fn: func(t k8shell.AccessToken) string { return fmt.Sprint(t.ID) }},
+	{Header: "USERNAME", MaxWidth: 20, Help: "owning user", Fn: func(t k8shell.AccessToken) string { return t.Username }},
+	{Header: "NAME", MaxWidth: 20, Help: "token name", Fn: func(t k8shell.AccessToken) string { return t.Name }},
+	{Header: "SCOPES", MaxWidth: 30, Help: "granted scopes (comma-separated)", Wrap: true, Fn: func(t k8shell.AccessToken) string {
 		return strings.Join(t.Scopes, ", ")
 	}},
-	{Header: "PREVIEW", MaxWidth: 12, Help: "truncated token preview", Fn: func(t models.AccessToken) string {
+	{Header: "PREVIEW", MaxWidth: 12, Help: "truncated token preview", Fn: func(t k8shell.AccessToken) string {
 		if t.TokenPreview == nil {
 			return "-"
 		}
 		return *t.TokenPreview
 	}},
-	{Header: "ACTIVE", MaxWidth: 6, Help: "whether the token is active", Fn: func(t models.AccessToken) string { return table.FmtBool(t.IsActive) }},
-	{Header: "EXPIRES", MaxWidth: 16, Help: "expiry timestamp (local time), or - if it never expires", Fn: func(t models.AccessToken) string { return fmtTime(t.ExpiresAt) }},
-	{Header: "LAST_USED", MaxWidth: 16, Help: "last used timestamp (local time), or - if never used", Fn: func(t models.AccessToken) string { return fmtTime(t.LastUsedAt) }},
-	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(t models.AccessToken) string {
+	{Header: "ACTIVE", MaxWidth: 6, Help: "whether the token is active", Fn: func(t k8shell.AccessToken) string { return table.FmtBool(t.IsActive) }},
+	{Header: "EXPIRES", MaxWidth: 16, Help: "expiry timestamp (local time), or - if it never expires", Fn: func(t k8shell.AccessToken) string { return fmtTime(t.ExpiresAt) }},
+	{Header: "LAST_USED", MaxWidth: 16, Help: "last used timestamp (local time), or - if never used", Fn: func(t k8shell.AccessToken) string { return fmtTime(t.LastUsedAt) }},
+	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(t k8shell.AccessToken) string {
 		return t.CreatedAt.Local().Format("2006-01-02 15:04")
 	}},
 }

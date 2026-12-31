@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-
-	"github.com/k8shell-io/common/pkg/models"
 )
 
 // FmtBool renders a bool field as "true" or "false".
@@ -19,10 +17,15 @@ func FmtBool(v any) string {
 	return "false"
 }
 
-// FmtAllowed renders a bool field as a green "✓ true" or red "✗ false".
+// FmtAllowed renders a *bool field as a green "✓ true" or red "✗ false", or as
+// "-" when it is nil.
 // Colors are globally disabled when --no-ansi is set (via color.NoColor).
 func FmtAllowed(v any) string {
-	if b, ok := v.(bool); ok && b {
+	b, _ := v.(*bool)
+	if b == nil {
+		return "-"
+	}
+	if *b {
 		return Green("✓") + " true"
 	}
 	return Red("✗") + " false"
@@ -32,16 +35,6 @@ func FmtAllowed(v any) string {
 func FmtJoin(v any) string {
 	ss, _ := v.([]string)
 	return strings.Join(ss, ",")
-}
-
-// FmtRoles renders a []models.Role field as a comma-separated string of role names.
-func FmtRoles(v any) string {
-	roles, _ := v.([]models.Role)
-	s := make([]string, len(roles))
-	for i, r := range roles {
-		s[i] = string(r)
-	}
-	return strings.Join(s, ",")
 }
 
 // FmtObligations renders a map[string]string field as a comma-separated string

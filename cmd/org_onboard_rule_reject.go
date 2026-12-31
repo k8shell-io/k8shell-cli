@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -33,8 +33,8 @@ var orgOnboardRuleRejectCmd = &cobra.Command{
 			return fmt.Errorf("invalid rule ID %q: %w", args[0], err)
 		}
 
-		req := models.OnboardRuleRejectRequest{Note: onboardRuleRejectNote}
-		rule, err := newClient(ctx).RejectOnboardRule(cmd.Context(), onboardRuleRejectOrg, int32(id), req)
+		req := k8shell.OnboardRuleRejectRequest{Note: onboardRuleRejectNote}
+		rule, err := newClient(ctx).RejectOnboardRule(cmd.Context(), onboardRuleRejectOrg, id, req)
 		if err != nil {
 			return err
 		}

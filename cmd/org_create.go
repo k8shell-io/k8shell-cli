@@ -6,7 +6,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -23,7 +23,7 @@ var orgCreateCmd = &cobra.Command{
 			return err
 		}
 
-		req := models.OrganizationCreateRequest{
+		req := k8shell.OrganizationCreateRequest{
 			Name:        args[0],
 			Description: orgCreateDescription,
 		}
