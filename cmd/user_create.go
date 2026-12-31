@@ -6,7 +6,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -40,7 +40,7 @@ var userCreateCmd = &cobra.Command{
 		}
 
 		username := args[0]
-		req := models.UserCreateRequest{
+		req := k8shell.UserCreateRequest{
 			Username: username,
 			Org:      createUserOrg,
 			Fullname: createUserFullname,
@@ -48,9 +48,9 @@ var userCreateCmd = &cobra.Command{
 			Shell:    createUserShell,
 			Sudo:     createUserSudo,
 			Locked:   createUserLocked,
-			UID:      createUserUID,
-			GID:      createUserGID,
-			Roles:    toRoles(createUserRoles),
+			UID:      int64(createUserUID),
+			GID:      int64(createUserGID),
+			Roles:    createUserRoles,
 		}
 
 		if createUserPassword || createUserPasswordStdin {

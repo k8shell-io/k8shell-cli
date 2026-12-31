@@ -14,7 +14,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/term"
@@ -77,7 +77,7 @@ var userSetCmd = &cobra.Command{
 			addKeys = append(addKeys, key)
 		}
 
-		var req models.UserUpdateRequest
+		var req k8shell.UserUpdateRequest
 		var updated []string
 		var profileFieldsChanged bool
 
@@ -97,12 +97,14 @@ var userSetCmd = &cobra.Command{
 			updated = append(updated, "email")
 		}
 		if cmd.Flags().Changed("uid") {
-			req.UID = &setUID
+			uid := int64(setUID)
+			req.UID = &uid
 			profileFieldsChanged = true
 			updated = append(updated, "uid")
 		}
 		if cmd.Flags().Changed("gid") {
-			req.GID = &setGID
+			gid := int64(setGID)
+			req.GID = &gid
 			profileFieldsChanged = true
 			updated = append(updated, "gid")
 		}
@@ -113,7 +115,7 @@ var userSetCmd = &cobra.Command{
 			updated = append(updated, "org")
 		}
 		if cmd.Flags().Changed("roles") {
-			req.Roles = toRoles(setRoles)
+			req.Roles = setRoles
 			profileFieldsChanged = true
 			updated = append(updated, "roles")
 		}
@@ -157,13 +159,13 @@ var userSetCmd = &cobra.Command{
 		}
 
 		if len(setRemoveRoles) > 0 {
-			if err := c.RemoveUserRoles(cmd.Context(), username, toRoles(setRemoveRoles)); err != nil {
+			if err := c.RemoveUserRoles(cmd.Context(), username, setRemoveRoles); err != nil {
 				return err
 			}
 			updated = append(updated, "remove-role")
 		}
 		if len(setAddRoles) > 0 {
-			if err := c.AddUserRoles(cmd.Context(), username, toRoles(setAddRoles)); err != nil {
+			if err := c.AddUserRoles(cmd.Context(), username, setAddRoles); err != nil {
 				return err
 			}
 			updated = append(updated, "add-role")
@@ -242,15 +244,6 @@ func init() {
 	repeatableStringVar(userSetCmd.Flags(), &setAddKeys, "add-key", "add an SSH public key, in addition to existing ones (repeatable)")
 	repeatableStringVar(userSetCmd.Flags(), &setAddKeyFiles, "add-key-file", "add an SSH public key read from a file — public or private, PEM or OpenSSH format (repeatable)")
 	userSetCmd.Flags().IntSliceVar(&setRemoveKeyIndex, "remove-key", nil, "remove an SSH public key by its index (repeatable)")
-}
-
-// toRoles converts role name strings to models.Role values.
-func toRoles(names []string) []models.Role {
-	roles := make([]models.Role, len(names))
-	for i, r := range names {
-		roles[i] = models.Role(r)
-	}
-	return roles
 }
 
 // parseBool parses a "true"/"false" flag value into a bool.

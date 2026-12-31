@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
@@ -33,11 +33,11 @@ var workspaceJobEventsCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		if ws.JobId == "" {
+		if ws.JobID == "" {
 			return fmt.Errorf("workspace %q has no associated job", args[0])
 		}
 
-		rc, err := c.MonitorWorkspace(cmd.Context(), "/api/v1/jobs/" + ws.JobId)
+		rc, err := c.MonitorWorkspace(cmd.Context(), "/api/v1/jobs/"+ws.JobID)
 		if err != nil {
 			return err
 		}
@@ -62,11 +62,11 @@ func printProgressStream(rc io.Reader, action, workspace string) error {
 		if after, ok := strings.CutPrefix(line, "data:"); ok {
 			data = strings.TrimPrefix(after, " ")
 		}
-		var event models.WorkspaceStreamEvent
+		var event k8shell.WorkspaceStreamEvent
 		if err := json.Unmarshal([]byte(data), &event); err != nil {
 			continue
 		}
-		if event.Type == models.WorkspaceStreamEventTypeProgress {
+		if event.Type == k8shell.WorkspaceStreamEventTypeProgress {
 			pct := strings.TrimSuffix(event.Message, " complete")
 			fmt.Printf("\r%s workspace %s... %s", action, workspace, pct)
 		}
@@ -95,17 +95,14 @@ func printEventStream(rc io.Reader) error {
 		if after, ok := strings.CutPrefix(line, "data:"); ok {
 			data = strings.TrimPrefix(after, " ")
 		}
-		var event models.WorkspaceStreamEvent
+		var event k8shell.WorkspaceStreamEvent
 		if err := json.Unmarshal([]byte(data), &event); err != nil {
 			continue
 		}
-		if event.Type == models.WorkspaceStreamEventTypeProgress {
+		if event.Type == k8shell.WorkspaceStreamEventTypeProgress {
 			continue
 		}
-		s := event.String()
-		if s == "" {
-			s = event.Message
-		}
+		s := formatEvent(event)
 		if s == "" {
 			continue
 		}
@@ -115,4 +112,16 @@ func printEventStream(rc io.Reader) error {
 		fmt.Println(s)
 	}
 	return scanner.Err()
+}
+
+// formatEvent renders an event of a workspace's job as one line.
+func formatEvent(e k8shell.WorkspaceStreamEvent) string {
+	switch e.Type {
+	case k8shell.WorkspaceStreamEventTypeEvent:
+		return fmt.Sprintf("[%s] [%-12s] %s", e.Timestamp, e.ObjectName, e.Message)
+	case k8shell.WorkspaceStreamEventTypeStatus:
+		return fmt.Sprintf("[%s] [%-12s] %s: %s", e.Timestamp, e.ObjectName, e.Status, e.Message)
+	default:
+		return e.Message
+	}
 }

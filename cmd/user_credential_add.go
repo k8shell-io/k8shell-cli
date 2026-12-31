@@ -6,7 +6,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +15,7 @@ var userCredentialAddCmd = &cobra.Command{
 	Short: "Add a new external service credential for a user",
 }
 
-func printAddedCredential(created *models.UserCredential) error {
+func printAddedCredential(created *k8shell.UserCredential) error {
 	if printer.IsJSON() {
 		return printer.JSON(created)
 	}
@@ -39,7 +39,7 @@ var userCredentialAddKubernetesCmd = &cobra.Command{
 			return err
 		}
 
-		created, err := newClient(ctx).AddKubernetesUserCredential(cmd.Context(), credentialUsername, models.UserKubernetesCredentialRequest{
+		created, err := newClient(ctx).AddKubernetesUserCredential(cmd.Context(), credentialUsername, k8shell.UserKubernetesCredentialRequest{
 			Scope:   addKubernetesScope,
 			Subject: addKubernetesSubject,
 		})
@@ -80,7 +80,7 @@ var userCredentialAddGitCmd = &cobra.Command{
 			return err
 		}
 
-		created, err := newClient(ctx).AddGitUserCredential(cmd.Context(), credentialUsername, models.UserGitCredentialRequest{
+		created, err := newClient(ctx).AddGitUserCredential(cmd.Context(), credentialUsername, k8shell.UserGitCredentialRequest{
 			Scope:   addGitScope,
 			Subject: addGitSubject,
 			Secret:  secret,
@@ -122,7 +122,7 @@ var userCredentialAddRegistryCmd = &cobra.Command{
 			return err
 		}
 
-		created, err := newClient(ctx).AddRegistryUserCredential(cmd.Context(), credentialUsername, models.UserRegistryCredentialRequest{
+		created, err := newClient(ctx).AddRegistryUserCredential(cmd.Context(), credentialUsername, k8shell.UserRegistryCredentialRequest{
 			Scope:   addRegistryScope,
 			Subject: addRegistrySubject,
 			Secret:  secret,

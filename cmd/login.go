@@ -17,7 +17,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/k8shell-io/common/pkg/models"
 	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/config"
 	"github.com/spf13/cobra"
@@ -136,7 +135,7 @@ func init() {
 }
 
 // pollForToken polls the server until the PAT for the given state is ready or the context deadline is exceeded.
-func pollForToken(c *k8shell.Client, state string, timeout time.Duration) (*models.UserToken, error) {
+func pollForToken(c *k8shell.Client, state string, timeout time.Duration) (*k8shell.UserToken, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 

@@ -10,8 +10,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/k8shell-io/common/pkg/models"
-	"github.com/k8shell-io/common/pkg/userstr"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/config"
 )
 
@@ -25,6 +24,40 @@ var (
 	wsConnPrint    bool
 	wsConnNoLookup bool
 )
+
+// userString is what an SSH login names a workspace with: its pod, or the
+// repository it is for.
+type userString struct {
+	Username  string
+	Pod       string
+	Namespace string
+	RepoOwner string
+	RepoName  string
+	RepoRef   string
+}
+
+// encode returns the user string as it is written before the @ of an address.
+func (u userString) encode() (string, error) {
+	clean := func(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
+	username := clean(u.Username)
+	if username == "" {
+		return "", fmt.Errorf("the username is not known: log in again, or leave out --no-lookup")
+	}
+	var params []string
+	add := func(name, value string) {
+		if value != "" {
+			params = append(params, name+"="+url.PathEscape(value))
+		}
+	}
+	if u.RepoName != "" {
+		add("repo", clean(u.RepoOwner)+"/"+clean(u.RepoName))
+		add("ref", strings.TrimSpace(u.RepoRef))
+	} else {
+		add("pod", clean(u.Pod))
+		add("ns", clean(u.Namespace))
+	}
+	return username + "~" + strings.Join(params, "+"), nil
+}
 
 // wsConnResolve builds the SSH userstring, server hostname, and workspace
 // owner username from the workspace identification flags. When b64Force is
@@ -45,11 +78,11 @@ func wsConnResolve(cmdCtx context.Context, b64Force bool) (ustr, server, usernam
 		return "", "", "", err
 	}
 
-	var fields userstr.UserStrFields
+	var fields userString
 
 	if wsConnPod != "" {
 		if wsConnNoLookup {
-			fields = userstr.UserStrFields{
+			fields = userString{
 				Username: ctx.Username,
 				Pod:      wsConnPod,
 			}
@@ -63,7 +96,7 @@ func wsConnResolve(cmdCtx context.Context, b64Force bool) (ustr, server, usernam
 			if err != nil {
 				return "", "", "", err
 			}
-			fields = userstr.UserStrFields{
+			fields = userString{
 				Username:  ws.Username,
 				Pod:       ws.Name,
 				Namespace: ws.Namespace,
@@ -83,7 +116,7 @@ func wsConnResolve(cmdCtx context.Context, b64Force bool) (ustr, server, usernam
 			if username == "" {
 				username = repoOwner
 			}
-			fields = userstr.UserStrFields{
+			fields = userString{
 				Username:  username,
 				RepoOwner: repoOwner,
 				RepoName:  repoName,
@@ -98,7 +131,7 @@ func wsConnResolve(cmdCtx context.Context, b64Force bool) (ustr, server, usernam
 			if err != nil {
 				return "", "", "", err
 			}
-			fields = userstr.UserStrFields{
+			fields = userString{
 				Username:  ws.Username,
 				RepoOwner: repoOwner,
 				RepoName:  repoName,
@@ -113,7 +146,7 @@ func wsConnResolve(cmdCtx context.Context, b64Force bool) (ustr, server, usernam
 		server = wsConnHost
 	}
 
-	raw, err := fields.ToRawUserStr()
+	raw, err := fields.encode()
 	if err != nil {
 		return "", "", "", err
 	}
@@ -126,7 +159,7 @@ func wsConnResolve(cmdCtx context.Context, b64Force bool) (ustr, server, usernam
 
 // wsFindByRepo lists workspaces and returns the first one matching the given
 // repo owner, name, and optional ref.
-func wsFindByRepo(cmdCtx context.Context, ctx *config.Context, owner, name, ref string) (*models.WorkspaceDetails, error) {
+func wsFindByRepo(cmdCtx context.Context, ctx *config.Context, owner, name, ref string) (*k8shell.WorkspaceListItem, error) {
 	workspaces, err := newClient(ctx).ListWorkspaces(cmdCtx, "", false)
 	if err != nil {
 		return nil, err

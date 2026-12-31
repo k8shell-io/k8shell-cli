@@ -29,7 +29,7 @@ var orgOnboardRuleDeleteCmd = &cobra.Command{
 			return fmt.Errorf("invalid rule ID %q: %w", args[0], err)
 		}
 
-		if err := newClient(ctx).DeleteOnboardRule(cmd.Context(), onboardRuleDeleteOrg, int32(id)); err != nil {
+		if err := newClient(ctx).DeleteOnboardRule(cmd.Context(), onboardRuleDeleteOrg, id); err != nil {
 			return err
 		}
 

@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -39,11 +39,11 @@ var userTokenSetCmd = &cobra.Command{
 			return fmt.Errorf("--activate cannot be combined with --deactivate")
 		}
 
-		var req models.AccessTokenUpdateRequest
+		var req k8shell.AccessTokenUpdateRequest
 		var updated []string
 
 		if cmd.Flags().Changed("scopes") {
-			req.Scopes = &setTokenScopes
+			req.Scopes = append([]string{}, setTokenScopes...) // empty, not nil: no scopes
 			updated = append(updated, "scopes")
 		}
 		if setTokenActivate {

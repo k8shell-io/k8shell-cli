@@ -4,16 +4,16 @@
 package cmd
 
 import (
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
 
-var workspaceColumns = []table.Col[models.WorkspaceDetails]{
+var workspaceColumns = []table.Col[k8shell.WorkspaceListItem]{
 	{Header: "NAME", MaxWidth: 25, Help: "workspace name", Field: "name"},
 	{Header: "USERNAME", MaxWidth: 20, Help: "owner username", Field: "username"},
-	{Header: "STATUS", MaxWidth: 12, Help: "current pod status (Starting, Running, Stopped, ...)", Fn: func(w models.WorkspaceDetails) string { return string(w.Status) }},
-	{Header: "ORIGIN", MaxWidth: 30, Help: "repo as owner/name, or blueprint when no repo is set", Fn: func(w models.WorkspaceDetails) string {
+	{Header: "STATUS", MaxWidth: 12, Help: "current pod status (Starting, Running, Stopped, ...)", Fn: func(w k8shell.WorkspaceListItem) string { return string(w.Status) }},
+	{Header: "ORIGIN", MaxWidth: 30, Help: "repo as owner/name, or blueprint when no repo is set", Fn: func(w k8shell.WorkspaceListItem) string {
 		if w.RepoOwner != "" || w.RepoName != "" {
 			return w.RepoOwner + "/" + w.RepoName
 		}
@@ -23,7 +23,7 @@ var workspaceColumns = []table.Col[models.WorkspaceDetails]{
 	{Header: "MEMORY", MaxWidth: 10, Help: "memory resource limit (e.g. 512Mi)", Field: "memory"},
 	{Header: "VERSION", MaxWidth: 12, Help: "app version running in the workspace", Field: "appVersion"},
 	{Header: "IP", MaxWidth: 15, Help: "pod IP address", Field: "podIP"},
-	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(w models.WorkspaceDetails) string {
+	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(w k8shell.WorkspaceListItem) string {
 		if w.Created.IsZero() {
 			return "-"
 		}

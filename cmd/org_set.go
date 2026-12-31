@@ -6,7 +6,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -28,7 +28,7 @@ var orgSetCmd = &cobra.Command{
 		}
 
 		name := args[0]
-		req := models.OrganizationUpdateRequest{Description: &orgSetDescription}
+		req := k8shell.OrganizationUpdateRequest{Description: &orgSetDescription}
 		if _, err := newClient(ctx).UpdateOrganization(cmd.Context(), name, req); err != nil {
 			return err
 		}

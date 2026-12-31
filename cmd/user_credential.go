@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
@@ -25,7 +25,7 @@ func addCredentialUsernameFlag(cmd *cobra.Command) {
 	_ = cmd.RegisterFlagCompletionFunc("username", completeUsernames)
 }
 
-var userCredentialColumns = []table.Col[models.UserCredential]{
+var userCredentialColumns = []table.Col[k8shell.UserCredential]{
 	{Header: "ID", MaxWidth: 8, Help: "credential ID, used with `get`", Field: "id"},
 	{Header: "USERNAME", MaxWidth: 20, Help: "owning user", Field: "username"},
 	{Header: "SERVICE", MaxWidth: 20, Help: "external service name", Field: "serviceName"},
@@ -33,10 +33,10 @@ var userCredentialColumns = []table.Col[models.UserCredential]{
 	{Header: "SOURCE", MaxWidth: 15, Help: "how the credential was obtained", Field: "credentialSource"},
 	{Header: "SUBJECT", MaxWidth: 25, Help: "identity subject on the external service; for kubernetes, the service account", Field: "subject"},
 	{Header: "ACTIVE", MaxWidth: 6, Help: "whether the credential is active", Field: "isActive", Fmt: table.FmtBool},
-	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(c models.UserCredential) string {
+	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(c k8shell.UserCredential) string {
 		return c.CreatedAt.Local().Format("2006-01-02 15:04")
 	}},
-	{Header: "UPDATED", MaxWidth: 16, Help: "last update timestamp (local time)", Fn: func(c models.UserCredential) string {
+	{Header: "UPDATED", MaxWidth: 16, Help: "last update timestamp (local time)", Fn: func(c k8shell.UserCredential) string {
 		return c.UpdatedAt.Local().Format("2006-01-02 15:04")
 	}},
 }
@@ -81,12 +81,12 @@ var userCredentialGetCmd = &cobra.Command{
 			return err
 		}
 
-		id, err := strconv.ParseUint(args[0], 10, 32)
+		id, err := strconv.ParseInt(args[0], 10, 64)
 		if err != nil {
 			return fmt.Errorf("invalid credential ID %q: %w", args[0], err)
 		}
 
-		cred, err := newClient(ctx).GetUserCredential(cmd.Context(), credentialUsername, uint32(id))
+		cred, err := newClient(ctx).GetUserCredential(cmd.Context(), credentialUsername, id)
 		if err != nil {
 			return err
 		}
@@ -111,12 +111,17 @@ var userCredentialDeleteCmd = &cobra.Command{
 			return err
 		}
 
-		id, err := strconv.ParseUint(args[0], 10, 32)
+		id, err := strconv.ParseInt(args[0], 10, 64)
 		if err != nil {
 			return fmt.Errorf("invalid credential ID %q: %w", args[0], err)
 		}
 
-		if err := newClient(ctx).DeleteUserCredential(cmd.Context(), credentialUsername, uint32(id)); err != nil {
+		c := newClient(ctx)
+		cred, err := c.GetUserCredential(cmd.Context(), credentialUsername, id)
+		if err != nil {
+			return err
+		}
+		if err := c.DeleteUserCredential(cmd.Context(), credentialUsername, k8shell.CredentialType(cred.ServiceName), id); err != nil {
 			return err
 		}
 

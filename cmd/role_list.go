@@ -4,18 +4,17 @@
 package cmd
 
 import (
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
 
-var roleColumns = []table.Col[models.RoleInfo]{
+var roleColumns = []table.Col[k8shell.RoleInfo]{
 	{Header: "NAME", MaxWidth: 20, Help: "role name", Field: "name"},
 	{Header: "ORG", MaxWidth: 15, Help: "organization the role is scoped to (empty for global roles)", Field: "org"},
 	{Header: "DESCRIPTION", MaxWidth: 40, Help: "role description", Field: "description"},
-	{Header: "BLUEPRINTS", MaxWidth: 30, Help: "blueprints granted by this role (comma-separated)", Field: "blueprints", Fmt: table.FmtJoin},
 	{Header: "USERS", MaxWidth: 6, Help: "number of users holding this role", Field: "userCount"},
-	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(r models.RoleInfo) string {
+	{Header: "CREATED", MaxWidth: 16, Help: "creation timestamp (local time)", Fn: func(r k8shell.RoleInfo) string {
 		return r.CreatedAt.Local().Format("2006-01-02 15:04")
 	}},
 }

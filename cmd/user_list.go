@@ -7,17 +7,17 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/k8shell-io/k8shell/internal/table"
 	"github.com/spf13/cobra"
 )
 
-var userColumns = []table.Col[models.UserProfile]{
+var userColumns = []table.Col[k8shell.UserProfile]{
 	{Header: "USERNAME", MaxWidth: 20, Help: "login username", Field: "username"},
 	{Header: "FULLNAME", MaxWidth: 20, Help: "display name", Field: "fullname"},
 	{Header: "EMAIL", MaxWidth: 30, Help: "email address", Field: "email"},
 	{Header: "ORG", MaxWidth: 15, Help: "organization", Field: "organization"},
-	{Header: "ROLES", MaxWidth: 20, Help: "assigned roles (comma-separated)", Field: "roles", Fmt: table.FmtRoles},
+	{Header: "ROLES", MaxWidth: 20, Help: "assigned roles (comma-separated)", Field: "roles", Fmt: table.FmtJoin},
 	{Header: "BLUEPRINTS", MaxWidth: 30, Help: "allowed blueprints (comma-separated)", Field: "blueprints", Fmt: table.FmtJoin},
 	{Header: "SUDO", MaxWidth: 5, Help: "sudo access (true/false)", Field: "sudo", Fmt: table.FmtBool},
 	{Header: "SOURCE", MaxWidth: 122, Help: "identity source (e.g. github, google)", Field: "source"},
@@ -58,7 +58,7 @@ func init() {
 // AccountLocked (an admin-set lock) and PasswordLocked (a transient
 // brute-force lockout on password auth specifically) are independent and can
 // both be set at once, e.g. "locked (admin, password)".
-func userStatus(u models.UserProfile) string {
+func userStatus(u k8shell.UserProfile) string {
 	var reasons []string
 	if u.AccountLocked {
 		reasons = append(reasons, "admin")

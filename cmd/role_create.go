@@ -6,7 +6,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -26,7 +26,7 @@ var roleCreateCmd = &cobra.Command{
 			return err
 		}
 
-		req := models.RoleCreateRequest{
+		req := k8shell.RoleCreateRequest{
 			Name:        args[0],
 			Description: roleCreateDescription,
 		}

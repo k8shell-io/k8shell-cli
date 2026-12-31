@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/k8shell-io/common/pkg/models"
 	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
@@ -46,9 +45,9 @@ var orgOnboardRuleSetCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		var current *models.OnboardRule
+		var current *k8shell.OnboardRule
 		for i := range rules {
-			if int64(rules[i].ID) == id {
+			if rules[i].ID == id {
 				current = &rules[i]
 				break
 			}
@@ -57,12 +56,15 @@ var orgOnboardRuleSetCmd = &cobra.Command{
 			return fmt.Errorf("rule %d not found in org %q", id, onboardRuleSetOrg)
 		}
 
-		req := models.OnboardRuleUpdateRequest{
-			Action:   string(current.Action),
-			Priority: current.Priority,
-			Roles:    current.Roles,
-			Sudo:     current.Sudo,
-			Note:     current.Note,
+		req := k8shell.OnboardRuleUpdateRequest{
+			UsernamePattern: current.UsernamePattern,
+			Fullname:        current.Fullname,
+			Email:           current.Email,
+			Action:          string(current.Action),
+			Priority:        current.Priority,
+			Roles:           current.Roles,
+			Sudo:            current.Sudo,
+			Note:            current.Note,
 		}
 		var updated []string
 		if cmd.Flags().Changed("action") {
@@ -70,7 +72,7 @@ var orgOnboardRuleSetCmd = &cobra.Command{
 			updated = append(updated, "action")
 		}
 		if cmd.Flags().Changed("priority") {
-			req.Priority = onboardRuleSetPriority
+			req.Priority = int64(onboardRuleSetPriority)
 			updated = append(updated, "priority")
 		}
 		if cmd.Flags().Changed("roles") {
@@ -90,7 +92,7 @@ var orgOnboardRuleSetCmd = &cobra.Command{
 			return fmt.Errorf("specify at least one field to update (--action, --priority, --roles, --sudo, --note)")
 		}
 
-		rule, err := c.UpdateOnboardRule(cmd.Context(), onboardRuleSetOrg, int32(id), req)
+		rule, err := c.UpdateOnboardRule(cmd.Context(), onboardRuleSetOrg, id, req)
 		if err != nil {
 			return err
 		}

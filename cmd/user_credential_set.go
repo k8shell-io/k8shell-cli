@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/k8shell-io/common/pkg/models"
+	k8shell "github.com/k8shell-io/k8shell-go"
 	"github.com/spf13/cobra"
 )
 
@@ -32,7 +32,7 @@ var userCredentialSetCmd = &cobra.Command{
 			return err
 		}
 
-		id, err := strconv.ParseUint(args[0], 10, 32)
+		id, err := strconv.ParseInt(args[0], 10, 64)
 		if err != nil {
 			return fmt.Errorf("invalid credential ID %q: %w", args[0], err)
 		}
@@ -44,7 +44,7 @@ var userCredentialSetCmd = &cobra.Command{
 			return fmt.Errorf("--activate cannot be combined with --deactivate")
 		}
 
-		var req models.UserCredentialUpdateRequest
+		var req k8shell.UserCredentialUpdateRequest
 		var updated []string
 
 		if cmd.Flags().Changed("scope") {
@@ -78,7 +78,12 @@ var userCredentialSetCmd = &cobra.Command{
 			return fmt.Errorf("specify at least one field to update (--scope, --subject, --secret, --secret-stdin, --activate, --deactivate)")
 		}
 
-		cred, err := newClient(ctx).UpdateUserCredential(cmd.Context(), credentialUsername, uint32(id), req)
+		c := newClient(ctx)
+		cred, err := c.GetUserCredential(cmd.Context(), credentialUsername, id)
+		if err != nil {
+			return err
+		}
+		cred, err = c.UpdateUserCredential(cmd.Context(), credentialUsername, k8shell.CredentialType(cred.ServiceName), id, req)
 		if err != nil {
 			return err
 		}
